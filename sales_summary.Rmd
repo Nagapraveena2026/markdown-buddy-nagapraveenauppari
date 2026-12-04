@@ -1,0 +1,118 @@
+---
+title: "Sales Summary Script Documentation"
+author: "NagaPraveena Uppari"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    number_sections: true
+    highlight: tango
+    theme: flatly
+---
+
+> **AI Assistance Declaration:** I used Claude (Anthropic, Claude Opus 5.5, via Claude Code, 3 Dec 2026) for suggesting Markdown formatting, section organisation and code-block examples. Prompts used: see the Appendix of the submission document. I verified outputs by knitting this file in RStudio and checking every header, table and chunk. All final calculations are done by myself. I am responsible for the accuracy and originality of this work.
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Purpose
+
+This document explains the script **`sales_summary.R`**. The script reads a small synthetic sales dataset, calculates revenue for every order, and summarises the results by product so that a manager can see which product brings in the most money.
+
+## Inputs
+
+| File | Description |
+|------|-------------|
+| `data/sales_data.csv` | One row per order (synthetic data) |
+
+| Column | Type | Meaning |
+|--------|------|---------|
+| `OrderID` | integer | Unique order number |
+| `Product` | character | Product name (Widget, Gadget, Thingamajig) |
+| `Quantity` | integer | Units ordered |
+| `Price` | numeric | Price per unit in dollars |
+| `Customer` | character | Customer first name |
+
+## Outputs
+
+| File | Description |
+|------|-------------|
+| `output/product_summary.csv` | Orders, units, total revenue and average price per product |
+| `output/revenue_by_product.png` | Horizontal bar chart of total revenue by product |
+
+## Packages used
+
+- **dplyr** for `mutate()`, `group_by()`, `summarise()` and `arrange()`
+- **ggplot2** for the bar chart
+- **knitr** for the formatted table in this document
+
+# Walkthrough
+
+## Step 1: Load packages
+
+```{r packages}
+library(dplyr)
+library(ggplot2)
+```
+
+## Step 2: Read the data
+
+```{r read-data}
+sales <- read.csv("data/sales_data.csv", stringsAsFactors = FALSE)
+head(sales)
+```
+
+## Step 3: Calculate revenue
+
+Revenue for each order is `Quantity × Price`.
+
+```{r revenue}
+sales <- sales %>%
+  mutate(Revenue = Quantity * Price)
+```
+
+## Step 4: Summarise by product
+
+```{r summarise}
+product_summary <- sales %>%
+  group_by(Product) %>%
+  summarise(
+    Orders        = n(),
+    Total_Units   = sum(Quantity),
+    Total_Revenue = round(sum(Revenue), 2),
+    Avg_Price     = round(mean(Price), 2),
+    .groups = "drop"
+  ) %>%
+  arrange(desc(Total_Revenue))
+
+knitr::kable(product_summary, caption = "Sales summary by product")
+```
+
+## Step 5: Visualise total revenue
+
+```{r revenue-plot, fig.width=6, fig.height=4, fig.cap="Total revenue by product"}
+ggplot(product_summary,
+       aes(x = reorder(Product, Total_Revenue), y = Total_Revenue)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Total Revenue by Product", x = "Product", y = "Revenue ($)") +
+  theme_minimal()
+```
+
+# How to run
+
+1. Open the project folder in RStudio (or Posit Cloud).
+2. Install the packages once:
+
+```r
+install.packages(c("dplyr", "ggplot2", "rmarkdown", "knitr"))
+```
+
+3. Run the script with `source("sales_summary.R")`, or click **Knit** on this file to rebuild the documentation.
+
+# Notes and limitations
+
+- The dataset is synthetic and contains no personal information.
+- The script assumes there are no missing values; data cleaning is covered in a later assignment.
