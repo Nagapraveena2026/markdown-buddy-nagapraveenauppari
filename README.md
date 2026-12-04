@@ -1,6 +1,6 @@
 # Sales Summary: An R Data Analysis Project
 
-> **AI Assistance Declaration:** I used Claude (Anthropic, Claude Opus 5.5, via Claude Code, 3 Dec 2026) for drafting the README structure and Markdown formatting. Prompts used: see [AI Assistance Disclosure](#ai-assistance-disclosure). I verified outputs using GitHub's Markdown preview and by running the code myself. All final calculations are done by myself. I am responsible for the accuracy and originality of this work.
+> **AI Assistance Declaration:** I used Claude (Anthropic, Claude Opus 5.5, 25 Nov 2026) for drafting the README structure and Markdown formatting. Prompts used: see [AI Assistance Disclosure](#ai-assistance-disclosure). I verified outputs using GitHub's Markdown preview and by running the code myself. All final calculations are done by myself. I am responsible for the accuracy and originality of this work.
 
 A small, reproducible R project that reads a synthetic sales dataset, calculates revenue for each order, and summarises sales by product as a table and a bar chart.
 
